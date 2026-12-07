@@ -1,0 +1,29 @@
+plugins {
+    id 'java'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation libs.junit.jupiter
+    testRuntimeOnly libs.junit.launcher
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+tasks.register('benchmark', JavaExec) {
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'ua.kpi.comsys.vthreads.PerformanceBenchmarkMain'
+    args providers.gradleProperty('warmup').getOrElse('1000'),
+         providers.gradleProperty('requests').getOrElse('10000'),
+         providers.gradleProperty('mode').getOrElse('all')
+}
